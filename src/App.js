@@ -1,23 +1,51 @@
-import logo from './logo.svg';
-import './App.css';
+import { useEffect, useState } from "react";
+import "./App.css";
+
+import {
+  getKategoriak,
+  getReceptek,
+  getReceptekKategoriaval
+} from "./services/api";
+
+import KategoriaSelect from "./components/KategoriaSelect";
+import ReceptTabla from "./components/ReceptTabla";
+import ReceptReszlet from "./components/ReceptReszlet";
 
 function App() {
+  const [kategoriak, setKategoriak] = useState([]);
+  const [receptek, setReceptek] = useState([]);
+  const [kivalasztott, setKivalasztott] = useState(null);
+
+  useEffect(() => {
+    getKategoriak().then(setKategoriak);
+    getReceptek().then(setReceptek);
+  }, []);
+
+  function handleSzures(katId) {
+    setKivalasztott(null);
+
+    if (katId === "") {
+      getReceptek().then(setReceptek);
+    } else {
+      getReceptekKategoriaval(katId).then(setReceptek);
+    }
+  }
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="container">
+      <h1>Receptkönyv</h1>
+
+      <KategoriaSelect
+        kategoriak={kategoriak}
+        onChange={handleSzures}
+      />
+
+      <ReceptTabla
+        receptek={receptek}
+        onSelect={setKivalasztott}
+      />
+
+      <ReceptReszlet recept={kivalasztott} />
     </div>
   );
 }
